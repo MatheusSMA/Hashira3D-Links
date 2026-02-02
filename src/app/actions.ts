@@ -4,6 +4,8 @@ import { generateMissingImage } from '@/ai/flows/generate-missing-image';
 import { Product } from '@/lib/types';
 import { initializeFirebase } from '@/firebase';
 import { collection, addDoc } from 'firebase/firestore';
+import axios from 'axios';
+import * as cheerio from 'cheerio';
 
 export async function handleGenerateImage(productDescription: string) {
   if (!productDescription) {
@@ -57,55 +59,55 @@ export async function searchMakerWorld(query: string) {
 }
 
 export async function fetchProductDetails(url: string) {
-    console.log(`Buscando detalhes para a URL: ${url}`);
-    // Em um aplicativo real, você usaria uma biblioteca de web scraping como Cheerio ou Puppeteer.
-    // Aqui, retornamos dados fixos para demonstração baseados na URL.
-    
-    await new Promise(resolve => setTimeout(resolve, 1000)); // Simula a latência da rede
-  
-    if (url.includes('makerworld.com')) {
-      return { 
-          success: true, 
-          name: 'Produto da MakerWorld de Exemplo', 
-          description: 'Um impressionante modelo 3D encontrado na MakerWorld, pronto para impressão.',
-          imageUrl: 'https://picsum.photos/seed/m-world1/400/300' 
-      };
+    if (!url || !url.startsWith('http')) {
+        return { success: false, error: 'URL inválida. Por favor, insira uma URL válida.' };
     }
-    if (url.includes('shopee.com.br')) {
+
+    try {
+        console.log(`Buscando detalhes para a URL: ${url}`);
+        const { data: html } = await axios.get(url, {
+            headers: {
+                // Simula um navegador comum para evitar bloqueios
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
+                'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+            },
+            timeout: 8000, // Timeout de 8 segundos
+        });
+
+        const $ = cheerio.load(html);
+
+        const name = ($('meta[property="og:title"]').attr('content') || $('title').first().text() || '').trim();
+        const description = ($('meta[property="og:description"]').attr('content') || $('meta[name="description"]').attr('content') || '').trim();
+        const imageUrl = ($('meta[property="og:image"]').attr('content') || '').trim();
+        
+        if (!name) {
+            return {
+                success: false,
+                error: 'Não foi possível extrair o título da URL. Tente preencher manualmente.'
+            };
+        }
+
         return { 
             success: true, 
-            name: 'Produto da Shopee de Exemplo',
-            description: 'Descrição de um produto de exemplo encontrado na Shopee. Ótima qualidade e preço baixo.',
-            imageUrl: 'https://picsum.photos/seed/shopee1/400/300'
+            name, 
+            description,
+            imageUrl
         };
-    }
-    if (url.includes('mercadolivre.com.br')) {
+
+    } catch (error) {
+        console.error('Falha ao buscar detalhes da URL:', error);
+        let errorMessage = 'Não foi possível acessar a URL. O site pode estar indisponível ou bloqueando o acesso.';
+        if (axios.isAxiosError(error)) {
+            if (error.code === 'ECONNABORTED') {
+                errorMessage = 'A requisição demorou muito para responder (timeout).';
+            } else if (error.response) {
+                errorMessage = `O site respondeu com um erro (${error.response.status}). Não foi possível buscar os dados.`;
+            }
+        }
         return { 
-            success: true, 
-            name: 'Item do Mercado Livre',
-            description: 'Descrição de um item de exemplo do Mercado Livre. Chega amanhã com frete grátis!',
-            imageUrl: 'https://picsum.photos/seed/ml1/400/300'
+            success: false, 
+            error: errorMessage
         };
     }
-    if (url.includes('temu.com')) {
-        return { 
-            success: true, 
-            name: 'Achado da Temu',
-            description: 'Um achado incrível da Temu. Compre agora com um grande desconto.',
-            imageUrl: 'https://picsum.photos/seed/temu1/400/300'
-        };
-    }
-    if (url.includes('tiktok.com/shop')) {
-        return { 
-            success: true, 
-            name: 'Viral do TikTok Shop',
-            description: 'Este produto viralizou no TikTok! Garanta o seu antes que acabe.',
-            imageUrl: 'https://picsum.photos/seed/tiktok1/400/300'
-        };
-    }
-  
-    return { 
-      success: false, 
-      error: 'Não foi possível encontrar detalhes para esta URL. Por favor, preencha manualmente.' 
-    };
-  }
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export const metadata: Metadata = {
   title: 'Showcase da Hashira3D',
@@ -23,8 +25,11 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        {children}
-        <Toaster />
+        <FirebaseClientProvider>
+          {process.env.NODE_ENV === 'development' && <FirebaseErrorListener />}
+          {children}
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

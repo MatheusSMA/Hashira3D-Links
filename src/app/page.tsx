@@ -1,8 +1,11 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import data from '@/lib/placeholder-images.json';
 import { ArrowRight, Box } from 'lucide-react';
+import AuthButton from '@/components/auth-button';
 
 const logo = data.placeholderImages.find(p => p.id === 'logo');
 
@@ -17,12 +20,14 @@ export default function Home() {
               Hashira3D
             </h1>
           </div>
-          <Button asChild>
-            <Link href="/products">
-              Ver Produtos
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+          <div className="flex items-center gap-4">
+             <Button asChild variant="ghost">
+                <Link href="/products">
+                    Ver Produtos
+                </Link>
+             </Button>
+            <AuthButton />
+          </div>
         </div>
       </header>
       <main className="flex flex-1 flex-col items-center justify-center text-center p-4">

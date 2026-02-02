@@ -67,19 +67,52 @@ export async function fetchProductDetails(url: string) {
         console.log(`Buscando detalhes para a URL: ${url}`);
         const { data: html } = await axios.get(url, {
             headers: {
-                // Simula um navegador comum para evitar bloqueios
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
+                // Simula um navegador mais moderno para evitar bloqueios
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
                 'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+                'Accept-Encoding': 'gzip, deflate, br',
             },
             timeout: 8000, // Timeout de 8 segundos
         });
 
         const $ = cheerio.load(html);
 
-        const name = ($('meta[property="og:title"]').attr('content') || $('title').first().text() || '').trim();
-        const description = ($('meta[property="og:description"]').attr('content') || $('meta[name="description"]').attr('content') || '').trim();
-        const imageUrl = ($('meta[property="og:image"]').attr('content') || '').trim();
+        // Prioriza Open Graph meta tags (padrão)
+        let name = $('meta[property="og:title"]').attr('content');
+        let description = $('meta[property="og:description"]').attr('content');
+        let imageUrl = $('meta[property="og:image"]').attr('content');
+
+        // Fallback para o título usando a tag <title> e limpando-a
+        if (!name) {
+            name = $('title').first().text();
+            if (name && name.includes('|')) {
+                name = name.split('|')[0].trim();
+            }
+        }
+        
+        // Fallback para a descrição usando a meta tag de descrição
+        if (!description) {
+            description = $('meta[name="description"]').attr('content');
+        }
+
+        // --- Fallbacks específicos para Mercado Livre se os métodos padrão falharem ---
+        if (url.includes('mercadolivre.com.br')) {
+             // Se o nome ainda for genérico, tente um seletor específico do ML
+             if (!name || name.toLowerCase().includes('mercado livre')) {
+                 const h1Title = $('.ui-pdp-title').first().text().trim();
+                 if (h1Title) name = h1Title;
+             }
+             // O og:description costuma funcionar, mas isso seria um fallback
+             if (!description) {
+                 const descContent = $('.ui-pdp-description__content').first().text().trim();
+                 if (descContent) description = descContent;
+             }
+        }
+
+        name = name?.trim() || '';
+        description = description?.trim() || '';
+        imageUrl = imageUrl?.trim() || '';
         
         if (!name) {
             return {

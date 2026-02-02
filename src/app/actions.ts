@@ -63,25 +63,49 @@ export async function fetchProductDetails(url: string) {
     
     await new Promise(resolve => setTimeout(resolve, 1000)); // Simula a latência da rede
   
-    if (url.includes('makerworld.com/en/models/12345')) {
+    if (url.includes('makerworld.com')) {
       return { 
           success: true, 
-          name: 'Dragão de Cristal Articulado', 
-          description: 'Um impressionante dragão articulado que pode ser impresso sem suportes. Perfeito para decoração ou como um brinquedo.',
-          imageUrl: 'https://picsum.photos/seed/m-dragon1/400/300' 
+          name: 'Produto da MakerWorld de Exemplo', 
+          description: 'Um impressionante modelo 3D encontrado na MakerWorld, pronto para impressão.',
+          imageUrl: 'https://picsum.photos/seed/m-world1/400/300' 
       };
     }
-    if (url.includes('makerworld.com/en/models/11111')) {
-      return { 
-          success: true, 
-          name: 'Barco Benchy',
-          description: 'O clássico barco de teste de impressão 3D, perfeito para calibrar sua impressora e exibir suas capacidades.',
-          imageUrl: 'https://picsum.photos/seed/m-benchy/400/300'
-      };
+    if (url.includes('shopee.com.br')) {
+        return { 
+            success: true, 
+            name: 'Produto da Shopee de Exemplo',
+            description: 'Descrição de um produto de exemplo encontrado na Shopee. Ótima qualidade e preço baixo.',
+            imageUrl: 'https://picsum.photos/seed/shopee1/400/300'
+        };
+    }
+    if (url.includes('mercadolivre.com.br')) {
+        return { 
+            success: true, 
+            name: 'Item do Mercado Livre',
+            description: 'Descrição de um item de exemplo do Mercado Livre. Chega amanhã com frete grátis!',
+            imageUrl: 'https://picsum.photos/seed/ml1/400/300'
+        };
+    }
+    if (url.includes('temu.com')) {
+        return { 
+            success: true, 
+            name: 'Achado da Temu',
+            description: 'Um achado incrível da Temu. Compre agora com um grande desconto.',
+            imageUrl: 'https://picsum.photos/seed/temu1/400/300'
+        };
+    }
+    if (url.includes('tiktok.com/shop')) {
+        return { 
+            success: true, 
+            name: 'Viral do TikTok Shop',
+            description: 'Este produto viralizou no TikTok! Garanta o seu antes que acabe.',
+            imageUrl: 'https://picsum.photos/seed/tiktok1/400/300'
+        };
     }
   
     return { 
       success: false, 
-      error: 'Não foi possível encontrar detalhes para esta URL. Por favor, preencha manually.' 
+      error: 'Não foi possível encontrar detalhes para esta URL. Por favor, preencha manualmente.' 
     };
   }

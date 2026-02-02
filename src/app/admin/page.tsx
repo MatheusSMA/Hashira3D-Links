@@ -184,7 +184,7 @@ export default function AdminPage() {
                             render={({ field }) => (
                                 <FormItem className="w-full !space-y-1">
                                     <FormControl>
-                                        <Input id="productUrl" placeholder="https://makerworld.com/en/models/..." {...field} />
+                                        <Input id="productUrl" placeholder="https://shopee.com.br/produto/..." {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -195,7 +195,7 @@ export default function AdminPage() {
                             Importar
                         </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">Cole um link da MakerWorld para preencher os dados automaticamente.</p>
+                    <p className="text-xs text-muted-foreground">Cole um link de um marketplace suportado para preencher os dados automaticamente.</p>
                 </div>
                 
                 <div className="relative flex items-center justify-center text-xs text-muted-foreground">

@@ -23,10 +23,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { handleGenerateImage, addProduct } from '@/app/actions';
+import { handleGenerateImage, addProduct, fetchProductDetails } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { Marketplace, Product } from '@/lib/types';
-import { Loader2, Wand2, ArrowLeft, Box } from 'lucide-react';
+import { Loader2, Wand2, ArrowLeft, Box, Import } from 'lucide-react';
 import Image from 'next/image';
 
 const marketplaceValues: Marketplace[] = [
@@ -49,6 +49,7 @@ export default function AdminPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [isFetchingDetails, setIsFetchingDetails] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -60,6 +61,38 @@ export default function AdminPage() {
       imageUrl: '',
     },
   });
+
+  const handleFetchDetails = async () => {
+    const productUrl = form.getValues('productUrl');
+    if (!productUrl || !productUrl.startsWith('http')) {
+      form.setError('productUrl', {
+        type: 'manual',
+        message: 'Por favor, insira uma URL válida.',
+      });
+      return;
+    }
+
+    setIsFetchingDetails(true);
+    const result = await fetchProductDetails(productUrl);
+    setIsFetchingDetails(false);
+
+    if (result.success) {
+      form.setValue('name', result.name || '');
+      form.setValue('description', result.description || '');
+      form.setValue('imageUrl', result.imageUrl || '');
+      setGeneratedImage(null);
+      toast({
+        title: 'Detalhes Importados!',
+        description: 'Os campos do produto foram preenchidos.',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Falha ao Importar',
+        description: result.error,
+      });
+    }
+  };
 
   const handleGenerate = async () => {
     const description = form.getValues('description');
@@ -84,7 +117,7 @@ export default function AdminPage() {
       });
     } else if (result.imageDataUri) {
       setGeneratedImage(result.imageDataUri);
-      form.setValue('imageUrl', ''); // Clear manual image URL
+      form.setValue('imageUrl', result.imageDataUri);
       toast({
         title: 'Imagem Gerada!',
         description: 'Uma nova imagem foi criada para o seu produto.',
@@ -141,7 +174,35 @@ export default function AdminPage() {
     
         <main className="w-full max-w-2xl bg-card p-6 rounded-lg border">
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="space-y-2">
+                    <FormLabel htmlFor="productUrl">Importar da URL</FormLabel>
+                    <div className="flex items-start gap-2">
+                         <FormField
+                            control={form.control}
+                            name="productUrl"
+                            render={({ field }) => (
+                                <FormItem className="w-full !space-y-1">
+                                    <FormControl>
+                                        <Input id="productUrl" placeholder="https://makerworld.com/en/models/..." {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="button" variant="secondary" onClick={handleFetchDetails} disabled={isFetchingDetails}>
+                            {isFetchingDetails ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Import className="mr-2 h-4 w-4" />}
+                            Importar
+                        </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Cole um link da MakerWorld para preencher os dados automaticamente.</p>
+                </div>
+                
+                <div className="relative flex items-center justify-center text-xs text-muted-foreground">
+                    <div className="absolute inset-x-0 h-px bg-border"></div>
+                    <span className="relative bg-card px-2">Ou preencha manualmente</span>
+                </div>
+
                 <FormField
                 control={form.control}
                 name="name"
@@ -171,45 +232,31 @@ export default function AdminPage() {
                     </FormItem>
                 )}
                 />
-                <div className="grid grid-cols-2 gap-4">
+                
                 <FormField
-                    control={form.control}
-                    name="productUrl"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>URL do Produto</FormLabel>
+                control={form.control}
+                name="marketplace"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Marketplace</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                            <Input placeholder="https://..." {...field} />
+                        <SelectTrigger>
+                            <SelectValue placeholder="Selecione um marketplace" />
+                        </SelectTrigger>
                         </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name="marketplace"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Marketplace</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione um marketplace" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {marketplaceValues.map((value) => (
-                                <SelectItem key={value} value={value}>
-                                {value}
-                                </SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
+                        <SelectContent>
+                        {marketplaceValues.map((value) => (
+                            <SelectItem key={value} value={value}>
+                            {value}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
                 
                 <div className="space-y-2">
                 <FormLabel>Imagem do Produto</FormLabel>
@@ -239,8 +286,9 @@ export default function AdminPage() {
                             placeholder="Cole o URL da imagem aqui"
                             {...field}
                             onChange={(e) => {
-                            field.onChange(e);
-                            setGeneratedImage(null);
+                                field.onChange(e);
+                                if (generatedImage) setGeneratedImage(null);
+                                if (form.getValues('imageUrl')) form.setValue('imageUrl', e.target.value);
                             }}
                         />
                         </FormControl>
@@ -250,14 +298,14 @@ export default function AdminPage() {
                 />
                 <div className="relative flex items-center justify-center text-xs text-muted-foreground my-2">
                     <div className="absolute inset-x-0 h-px bg-border"></div>
-                    <span className="relative bg-background px-2">Ou</span>
+                    <span className="relative bg-card px-2">Ou</span>
                 </div>
                 <Button
                     type="button"
                     variant="secondary"
                     className="w-full"
                     onClick={handleGenerate}
-                    disabled={isGenerating || isSubmitting}
+                    disabled={isGenerating || isSubmitting || isFetchingDetails}
                 >
                     <Wand2 className="mr-2 h-4 w-4" />
                     {isGenerating ? 'Gerando...' : 'Gerar com IA'}
@@ -265,7 +313,7 @@ export default function AdminPage() {
                 </div>
 
                 <div className="pt-4">
-                    <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || isGenerating}>
+                    <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || isGenerating || isFetchingDetails}>
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {isSubmitting ? 'Adicionando...' : 'Adicionar Produto ao Catálogo'}
                     </Button>

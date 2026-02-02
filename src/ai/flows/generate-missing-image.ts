@@ -14,7 +14,7 @@ import {z} from 'genkit';
 const GenerateMissingImageInputSchema = z.object({
   productDescription: z
     .string()
-    .describe('The description of the product to generate an image for.'),
+    .describe('A descrição do produto para o qual gerar uma imagem.'),
 });
 export type GenerateMissingImageInput = z.infer<typeof GenerateMissingImageInputSchema>;
 
@@ -22,7 +22,7 @@ const GenerateMissingImageOutputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
-      'A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      "Uma foto do produto, como um URI de dados que deve incluir um tipo MIME e usar codificação Base64. Formato esperado: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type GenerateMissingImageOutput = z.infer<typeof GenerateMissingImageOutputSchema>;
@@ -37,19 +37,19 @@ const prompt = ai.definePrompt({
   name: 'generateMissingImagePrompt',
   input: {schema: GenerateMissingImageInputSchema},
   output: {schema: GenerateMissingImageOutputSchema},
-  prompt: `You are an AI assistant that generates images for products sold by Hashira3D, a 3D printing store.
+  prompt: `Você é um assistente de IA que gera imagens para produtos vendidos pela Hashira3D, uma loja de impressão 3D.
 
-  The images you generate must match the style of the store: 
-  - Primary color: #ff8901
-  - Background color: Dark gray (#28282B)
-  - Accent color: #f23400
-  - Headline font: 'Space Grotesk' sans-serif
-  - Body font: 'Inter'
-  - Minimalist, custom-designed icons related to 3D printing and e-commerce
-  - Grid-based layout
-  - Subtle hover effects
+  As imagens que você gera devem corresponder ao estilo da loja: 
+  - Cor primária: #ff8901
+  - Cor de fundo: Cinza escuro (#28282B)
+  - Cor de destaque: #f23400
+  - Fonte do título: 'Space Grotesk' sans-serif
+  - Fonte do corpo: 'Inter'
+  - Ícones minimalistas e personalizados relacionados à impressão 3D e e-commerce
+  - Layout baseado em grade
+  - Efeitos sutis de hover
 
-  Generate an image for the following product description: {{{productDescription}}}`,
+  Gere uma imagem para a seguinte descrição de produto: {{{productDescription}}}`,
 });
 
 const generateMissingImageFlow = ai.defineFlow(

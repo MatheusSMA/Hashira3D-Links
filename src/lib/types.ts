@@ -1,4 +1,4 @@
-export type Marketplace = 'Mercado Livre' | 'Shopee' | 'TikTok Shop' | 'Temu' | 'Other';
+export type Marketplace = 'Mercado Livre' | 'Shopee' | 'TikTok Shop' | 'Temu' | 'Outro';
 
 export interface Product {
   id: string;

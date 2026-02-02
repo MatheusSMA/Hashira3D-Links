@@ -1,40 +1,46 @@
 {
   "placeholderImages": [
     {
+      "id": "logo",
+      "description": "Logotipo da Hashira3D",
+      "imageUrl": "https://images.unsplash.com/photo-1653671832058-95144672383a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb2dvdGlwbyUyMGRlJTIwY2hhbWF8ZW58MHx8fHwxNzcwMDYwMDI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logotipo de chama"
+    },
+    {
       "id": "flexi-rex",
-      "description": "A flexible and articulated Tyrannosaurus Rex model.",
+      "description": "Um modelo de Tyrannosaurus Rex flexível e articulado.",
       "imageUrl": "https://images.unsplash.com/photo-1736942709155-5263c64e5167?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YXJ0aWN1bGF0ZWQlMjBkaW5vc2F1cnxlbnwwfHx8fDE3NzAwNTk3NjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "articulated dinosaur"
+      "imageHint": "dinossauro articulado"
     },
     {
       "id": "benchy",
-      "description": "The famous 3DBenchy boat, a standard calibration test for 3D printers.",
+      "description": "O famoso barco 3DBenchy, um teste de calibração padrão para impressoras 3D.",
       "imageUrl": "https://images.unsplash.com/photo-1632222521666-50f8d0531c5e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbWFsbCUyMGJvYXR8ZW58MHx8fHwxNzcwMDU5NzY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "small boat"
+      "imageHint": "barco pequeno"
     },
     {
       "id": "lithophane",
-      "description": "A custom 3D printed photo that reveals itself when backlit.",
-      "imageUrl": "https://images.unsplash.com/photo-1754638504964-880857928e64?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnbG93aW5nJTIwcGljdHVyZXxlbnwwfHx8fDE3NzAwNTk3NjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "glowing picture"
+      "description": "Uma foto personalizada impressa em 3D que se revela quando retroiluminada.",
+      "imageUrl": "https://images.unsplash.com/photo-1754638504964-880857928e64?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnG93aW5nJTIwcGljdHVyZXxlbnwwfHx8fDE3NzAwNTk3NjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "imagem brilhante"
     },
     {
       "id": "dnd-miniature",
-      "description": "A highly detailed miniature figure for tabletop RPGs like Dungeons & Dragons.",
+      "description": "Uma figura em miniatura altamente detalhada para RPGs de mesa como Dungeons & Dragons.",
       "imageUrl": "https://images.unsplash.com/photo-1635921479440-f7a2c10d2d54?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYW50YXN5JTIwd2FycmlvcnxlbnwwfHx8fDE3Njk5ODIwMDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "fantasy warrior"
+      "imageHint": "guerreiro de fantasia"
     },
     {
       "id": "headphone-stand",
-      "description": "A sleek and modern stand to hold and display headphones.",
+      "description": "Um suporte elegante e moderno para segurar e exibir fones de ouvido.",
       "imageUrl": "https://images.unsplash.com/photo-1752937360611-4e4a597eba53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxoZWFkcGhvbmUlMjBob2xkZXJ8ZW58MHx8fHwxNzcwMDU5NzY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "headphone holder"
+      "imageHint": "suporte para fone de ouvido"
     },
     {
       "id": "cable-organizer",
-      "description": "A set of clips and organizers to manage desk cables.",
+      "description": "Um conjunto de clipes e organizadores para gerenciar cabos de mesa.",
       "imageUrl": "https://images.unsplash.com/photo-1743353259807-4547228088c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjYWJsZSUyMGNsaXBzfGVufDB8fHx8MTc3MDA1OTc2NHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "cable clips"
+      "imageHint": "clipes de cabo"
     }
   ]
 }

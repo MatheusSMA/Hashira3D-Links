@@ -42,14 +42,14 @@ const marketplaceValues: Marketplace[] = [
   'Shopee',
   'TikTok Shop',
   'Temu',
-  'Other',
+  'Outro',
 ];
 
 const formSchema = z.object({
-  productUrl: z.string().url({ message: 'Please enter a valid URL.' }),
-  name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
-  description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
-  marketplace: z.enum(['Mercado Livre', 'Shopee', 'TikTok Shop', 'Temu', 'Other']),
+  productUrl: z.string().url({ message: 'Por favor, insira uma URL válida.' }),
+  name: z.string().min(3, { message: 'O nome do produto deve ter pelo menos 3 caracteres.' }),
+  description: z.string().min(10, { message: 'A descrição deve ter pelo menos 10 caracteres.' }),
+  marketplace: z.enum(['Mercado Livre', 'Shopee', 'TikTok Shop', 'Temu', 'Outro']),
   imageUrl: z.string().url().optional().or(z.literal('')),
 });
 
@@ -79,7 +79,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
     if (!description || description.length < 10) {
       form.setError('description', {
         type: 'manual',
-        message: 'A description of at least 10 characters is needed to generate an image.',
+        message: 'É necessária uma descrição de pelo menos 10 caracteres para gerar uma imagem.',
       });
       return;
     }
@@ -92,15 +92,15 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
     if (result.error) {
       toast({
         variant: 'destructive',
-        title: 'Image Generation Failed',
+        title: 'Falha na Geração da Imagem',
         description: result.error,
       });
     } else if (result.imageDataUri) {
       setGeneratedImage(result.imageDataUri);
       form.setValue('imageUrl', ''); // Clear manual image URL
       toast({
-        title: 'Image Generated!',
-        description: 'A new image has been created for your product.',
+        title: 'Imagem Gerada!',
+        description: 'Uma nova imagem foi criada para o seu produto.',
       });
     }
   };
@@ -113,8 +113,8 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
     };
     onAddProduct(newProduct);
     toast({
-      title: 'Product Added!',
-      description: `${values.name} has been added to your catalog.`,
+      title: 'Produto Adicionado!',
+      description: `${values.name} foi adicionado ao seu catálogo.`,
     });
     form.reset();
     setGeneratedImage(null);
@@ -126,9 +126,9 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
-          <DialogTitle>Add a New Product</DialogTitle>
+          <DialogTitle>Adicionar um Novo Produto</DialogTitle>
           <DialogDescription>
-            Enter the details of your product. You can link to an existing image or generate one with AI.
+            Insira os detalhes do seu produto. Você pode vincular a uma imagem existente ou gerar uma com IA.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -138,9 +138,9 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Name</FormLabel>
+                  <FormLabel>Nome do Produto</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Flexi-Rex" {...field} />
+                    <Input placeholder="ex: Flexi-Rex" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -151,10 +151,10 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Descrição</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Describe your product. This will be used for AI image generation."
+                      placeholder="Descreva seu produto. Isso será usado para a geração de imagens por IA."
                       {...field}
                     />
                   </FormControl>
@@ -168,7 +168,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
                   name="productUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Product URL</FormLabel>
+                      <FormLabel>URL do Produto</FormLabel>
                       <FormControl>
                         <Input placeholder="https://..." {...field} />
                       </FormControl>
@@ -185,7 +185,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a marketplace" />
+                            <SelectValue placeholder="Selecione um marketplace" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -203,7 +203,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
             </div>
             
             <div className="space-y-2">
-              <FormLabel>Product Image</FormLabel>
+              <FormLabel>Imagem do Produto</FormLabel>
               { (generatedImage || form.getValues('imageUrl')) && !isGenerating &&
                  <div className="relative aspect-video w-full overflow-hidden rounded-md border">
                     <Image
@@ -217,7 +217,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
               {isGenerating && (
                 <div className="aspect-video w-full flex flex-col items-center justify-center rounded-md border bg-muted">
                     <Loader2 className="h-8 w-8 animate-spin text-primary"/>
-                    <p className="mt-2 text-sm text-muted-foreground">Generating image...</p>
+                    <p className="mt-2 text-sm text-muted-foreground">Gerando imagem...</p>
                 </div>
               )}
               <FormField
@@ -227,7 +227,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
                   <FormItem>
                     <FormControl>
                       <Input
-                        placeholder="Paste image URL here"
+                        placeholder="Cole o URL da imagem aqui"
                         {...field}
                         onChange={(e) => {
                           field.onChange(e);
@@ -241,7 +241,7 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
               />
               <div className="relative flex items-center justify-center text-xs text-muted-foreground my-2">
                 <div className="absolute inset-x-0 h-px bg-border"></div>
-                <span className="relative bg-background px-2">Or</span>
+                <span className="relative bg-background px-2">Ou</span>
               </div>
               <Button
                 type="button"
@@ -251,12 +251,12 @@ export function AddProductDialog({ children, onAddProduct }: AddProductDialogPro
                 disabled={isGenerating}
               >
                 <Wand2 className="mr-2 h-4 w-4" />
-                {isGenerating ? 'Generating...' : 'Generate with AI'}
+                {isGenerating ? 'Gerando...' : 'Gerar com IA'}
               </Button>
             </div>
 
             <DialogFooter>
-              <Button type="submit">Add Product</Button>
+              <Button type="submit">Adicionar Produto</Button>
             </DialogFooter>
           </form>
         </Form>

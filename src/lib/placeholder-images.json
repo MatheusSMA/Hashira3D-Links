@@ -3,8 +3,8 @@
     {
       "id": "logo",
       "description": "Logotipo da Hashira3D",
-      "imageUrl": "https://images.unsplash.com/photo-1653671832058-95144672383a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb2dvdGlwbyUyMGRlJTIwY2hhbWF8ZW58MHx8fHwxNzcwMDYwMDI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "logotipo de chama"
+      "imageUrl": "https://placehold.co/200x200/131416/ff8901/png?text=H3D",
+      "imageHint": "logotipo H3D"
     },
     {
       "id": "flexi-rex",

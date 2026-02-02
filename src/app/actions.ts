@@ -1,9 +1,6 @@
 'use server';
 
 import { generateMissingImage } from '@/ai/flows/generate-missing-image';
-import { Product } from '@/lib/types';
-import { initializeFirebase } from '@/firebase';
-import { collection, addDoc } from 'firebase/firestore';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 
@@ -17,23 +14,6 @@ export async function handleGenerateImage(productDescription: string) {
   } catch (e) {
     console.error(e);
     return { error: 'Falha ao gerar a imagem. Por favor, tente novamente mais tarde.' };
-  }
-}
-
-export async function addProduct(product: Omit<Product, 'id'>) {
-  try {
-    const { firestore } = initializeFirebase();
-    if (!firestore) {
-      throw new Error('Firestore not initialized');
-    }
-    const docRef = await addDoc(collection(firestore, 'products'), {
-      ...product,
-      createdAt: new Date(),
-    });
-    return { success: true, id: docRef.id };
-  } catch (error) {
-    console.error('Error adding product:', error);
-    return { success: false, error: (error as Error).message };
   }
 }
 

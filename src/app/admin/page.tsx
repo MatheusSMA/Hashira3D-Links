@@ -23,11 +23,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { handleGenerateImage, addProduct, fetchProductDetails } from '@/app/actions';
+import { handleGenerateImage, fetchProductDetails } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { Marketplace, Product } from '@/lib/types';
 import { Loader2, Wand2, ArrowLeft, Box, Import } from 'lucide-react';
 import Image from 'next/image';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const marketplaceValues: Marketplace[] = [
   'Mercado Livre',
@@ -51,6 +55,7 @@ export default function AdminPage() {
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [isFetchingDetails, setIsFetchingDetails] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -127,28 +132,42 @@ export default function AdminPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    const newProduct: Omit<Product, 'id'> = {
-      ...values,
-      imageUrl: generatedImage || values.imageUrl,
-    };
-    
-    const result = await addProduct(newProduct);
-
-    if (result.success) {
-      toast({
-        title: 'Produto Adicionado!',
-        description: `${values.name} foi adicionado ao seu catálogo.`,
-      });
-      form.reset();
-      setGeneratedImage(null);
-    } else {
+    if (!firestore) {
       toast({
         variant: 'destructive',
-        title: 'Erro ao Adicionar Produto',
-        description: result.error,
+        title: 'Erro de Configuração',
+        description: 'O Firestore não foi inicializado corretamente.',
       });
+      setIsSubmitting(false);
+      return;
     }
-    setIsSubmitting(false);
+
+    const newProductData = {
+      ...values,
+      imageUrl: generatedImage || values.imageUrl || '',
+      createdAt: new Date(),
+    };
+
+    addDoc(collection(firestore, 'products'), newProductData)
+      .then((docRef) => {
+        toast({
+          title: 'Produto Adicionado!',
+          description: `${values.name} foi adicionado ao seu catálogo.`,
+        });
+        form.reset();
+        setGeneratedImage(null);
+      })
+      .catch((error) => {
+        const permissionError = new FirestorePermissionError({
+          path: 'products',
+          operation: 'create',
+          requestResourceData: newProductData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   }
 
   return (

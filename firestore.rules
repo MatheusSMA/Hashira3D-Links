@@ -1,12 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read;
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /{document=**} {
-      allow read, write: if false;
+    // This rule is insecure and allows anyone to read and write to the products collection.
+    // For a production app, you should secure this endpoint.
+    match /products/{productId} {
+      allow read, write;
     }
   }
 }

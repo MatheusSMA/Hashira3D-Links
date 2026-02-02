@@ -8,4 +8,5 @@ export interface Product {
   productUrl: string;
   marketplace: Marketplace;
   imageHint?: string;
+  createdAt?: any;
 }

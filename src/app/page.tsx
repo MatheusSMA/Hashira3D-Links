@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import data from '@/lib/placeholder-images.json';
 import { ArrowRight, Box } from 'lucide-react';
-import AuthButton from '@/components/auth-button';
 
 const logo = data.placeholderImages.find(p => p.id === 'logo');
 
@@ -26,7 +25,6 @@ export default function Home() {
                     Ver Produtos
                 </Link>
              </Button>
-            <AuthButton />
           </div>
         </div>
       </header>

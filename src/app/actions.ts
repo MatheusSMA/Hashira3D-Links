@@ -1,6 +1,9 @@
 'use server';
 
 import { generateMissingImage } from '@/ai/flows/generate-missing-image';
+import { Product } from '@/lib/types';
+import { initializeFirebase } from '@/firebase';
+import { collection, addDoc } from 'firebase/firestore';
 
 export async function handleGenerateImage(productDescription: string) {
   if (!productDescription) {
@@ -13,4 +16,42 @@ export async function handleGenerateImage(productDescription: string) {
     console.error(e);
     return { error: 'Falha ao gerar a imagem. Por favor, tente novamente mais tarde.' };
   }
+}
+
+export async function addProduct(product: Omit<Product, 'id'>) {
+  try {
+    const { firestore } = initializeFirebase();
+    if (!firestore) {
+      throw new Error('Firestore not initialized');
+    }
+    const docRef = await addDoc(collection(firestore, 'products'), {
+      ...product,
+      createdAt: new Date(),
+    });
+    return { success: true, id: docRef.id };
+  } catch (error) {
+    console.error('Error adding product:', error);
+    return { success: false, error: (error as Error).message };
+  }
+}
+
+export async function searchMakerWorld(query: string) {
+  console.log(`Buscando na MakerWorld por: ${query}`);
+  // Em um aplicativo real, você buscaria em uma API.
+  // Aqui, retornamos dados fixos para demonstração.
+  
+  await new Promise(resolve => setTimeout(resolve, 1500)); // Simula a latência da rede
+
+  if (query.toLowerCase().includes('dragon')) {
+    return [
+      { id: 'mw1', name: 'Dragão de Cristal Articulado', productUrl: 'https://makerworld.com/en/models/12345', imageUrl: 'https://picsum.photos/seed/m-dragon1/400/300' },
+      { id: 'mw2', name: 'Dragão Voador V2', productUrl: 'https://makerworld.com/en/models/67890', imageUrl: 'https://picsum.photos/seed/m-dragon2/400/300' },
+    ];
+  }
+  if (query.toLowerCase().includes('barco')) {
+    return [
+        { id: 'mw3', name: 'Barco Benchy', productUrl: 'https://makerworld.com/en/models/11111', imageUrl: 'https://picsum.photos/seed/m-benchy/400/300' },
+    ]
+  }
+  return [];
 }
